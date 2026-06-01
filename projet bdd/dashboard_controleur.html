@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contrôleur - Transport USTHB</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            animation: fadeSlideUp 0.6s ease-out;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-section h1 {
+            font-size: 1.8rem;
+            color: #1a472a;
+            margin-bottom: 5px;
+        }
+
+        .welcome-section p {
+            color: #666;
+        }
+
+        .controleur-badge {
+            background: linear-gradient(135deg, #ff9800 0%, #e65100 100%);
+            padding: 12px 25px;
+            border-radius: 50px;
+            color: white;
+            text-align: center;
+        }
+
+        .controleur-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .controleur-avatar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff9800 0%, #e65100 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .controleur-name h2 {
+            color: #1a472a;
+            font-size: 1.4rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1a472a;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #ff9800 0%, #e65100 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            transition: transform 0.3s;
+        }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.1);
+        }
+
+        .service-card h3 {
+            font-size: 1.4rem;
+            color: #1a472a;
+            margin-bottom: 10px;
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ripple {
+            animation: rippleEffect 0.4s ease-out;
+        }
+
+        @keyframes rippleEffect {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 25px;
+            animation: modalFadeIn 0.3s;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #1a472a;
+        }
+
+        .close-modal {
+            background: #e74c3c;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .btn-primary {
+            background: #1a472a;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #1a472a;
+            color: white;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-valide { background: #4caf50; color: white; }
+        .status-en-attente { background: #ff9800; color: white; }
+        .status-expire { background: #e74c3c; color: white; }
+
+        .action-btn {
+            background: #ff9800;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 3px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid #1a472a;
+            color: #1a472a;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .header, .controleur-card, .info-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            th, td {
+                font-size: 12px;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="welcome-section">
+                <h1>🔍 Espace Contrôleur</h1>
+                <p>Gestion complète du réseau de transport USTHB</p>
+            </div>
+            <div class="controleur-badge">
+                <span>Connecté en tant que</span>
+                <h3>👨‍✈️ CONTRÔLEUR</h3>
+            </div>
+        </div>
+
+        <div class="controleur-card">
+            <div class="controleur-avatar">
+                <div class="avatar-icon">👨‍✈️</div>
+                <div class="controleur-name">
+                    <h2 id="controleurName">Chargement...</h2>
+                    <p>Matricule: <span id="controleurId">CTRL-001</span></p>
+                </div>
+            </div>
+            <div class="card-badge" style="background:#fff3e0; padding:10px 20px; border-radius:15px;">
+                🚏 Service transport - Poste central
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" data-action="stat_bus">
+                <div class="stat-icon">🚌</div>
+                <div class="stat-value" id="totalBuses">0</div>
+                <div class="stat-label">Bus en service</div>
+            </div>
+            <div class="stat-card" data-action="stat_conducteurs">
+                <div class="stat-icon">👨‍✈️</div>
+                <div class="stat-value" id="totalDrivers">0</div>
+                <div class="stat-label">Conducteurs</div>
+            </div>
+            <div class="stat-card" data-action="stat_validations">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="todayValidations">0</div>
+                <div class="stat-label">Validations aujourd'hui</div>
+            </div>
+            <div class="stat-card" data-action="stat_alertes">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-value" id="alertsCount">0</div>
+                <div class="stat-label">Alertes actives</div>
+            </div>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card" data-action="gestion_bus">
+                <div class="service-icon">🚌</div>
+                <h3>Gestion des bus</h3>
+                <p>Gérer le parc automobile : état, maintenance, affectation</p>
+                <small>Cliquez pour gérer →</small>
+            </div>
+
+            <div class="service-card" data-action="gestion_conducteurs">
+                <div class="service-icon">👨‍✈️</div>
+                <h3>Gestion des conducteurs</h3>
+                <p>Suivi des conducteurs, planning, présences</p>
+                <small>Cliquez pour gérer →</small>
+            </div>
+
+            <div class="service-card" data-action="validation">
+                <div class="service-icon">✅</div>
+                <h3>Validation abonnements</h3>
+                <p>Scanner et valider les abonnements étudiants</p>
+                <small>Cliquez pour valider →</small>
+            </div>
+
+            <div class="service-card" data-action="rapports">
+                <div class="service-icon">📊</div>
+                <h3>Rapports & statistiques</h3>
+                <p>Générer des rapports d'activité</p>
+                <small>Cliquez pour voir →</small>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div>🕐 Dernière synchronisation: aujourd'hui à 14h30</div>
+            <div>📍 Station: Campus Central - Poste de contrôle</div>
+            <button class="logout-btn" id="logoutBtn">🚪 Se déconnecter</button>
+        </div>
+    </div>
+
+    <!-- MODAL GESTION DES BUS -->
+    <div id="busModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🚌 Gestion des bus</h2>
+                <button class="close-modal" onclick="closeModal('busModal')">×</button>
+            </div>
+            <div style="background:#f5f5f5; padding:20px; border-radius:20px; margin-bottom:25px;">
+                <h3 style="margin-bottom:15px;">➕ Ajouter un bus</h3>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:15px;">
+                    <input type="text" id="busNumero" placeholder="Numéro" style="padding:12px; border-radius:12px; border:1px solid #ddd;">
+                    <input type="text" id="busLigne" placeholder="Ligne (A,B,C,D)" style="padding:12px; border-radius:12px; border:1px solid #ddd;">
+                    <input type="text" id="busConducteur" placeholder="Conducteur" style="padding:12px; border-radius:12px; border:1px solid #ddd;">
+                    <select id="busStatut" style="padding:12px; border-radius:12px; border:1px solid #ddd;">
+                        <option value="En service">En service</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Hors service">Hors service</option>
+                    </select>
+                    <button id="addBusBtn" style="background:#1a472a; color:white; border:none; border-radius:12px; cursor:pointer;">➕ Ajouter</button>
+                </div>
+            </div>
+            <h3>📋 Liste des bus</h3>
+            <div style="overflow-x:auto;">
+                <table id="busTable">
+                    <thead><tr><th>N°</th><th>Ligne</th><th>Conducteur</th><th>Statut</th><th>Actions</th></tr></thead>
+                    <tbody id="busTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GESTION DES CONDUCTEURS -->
+    <div id="conducteurModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👨‍✈️ Gestion des conducteurs</h2>
+                <button class="close-modal" onclick="closeModal('conducteurModal')">×</button>
+            </div>
+            <div class="tabs">
+                <button class="tab active" data-tab="liste">📋 Liste</button>
+                <button class="tab" data-tab="planning">📅 Planning</button>
+                <button class="tab" data-tab="ajout">➕ Ajouter</button>
+            </div>
+            <div id="tab-liste" class="tab-content">
+                <div style="overflow-x:auto;">
+                    <table id="conducteurTable">
+                        <thead><tr><th>Nom</th><th>Prénom</th><th>Ligne</th><th>Statut</th><th>Actions</th></tr></thead>
+                        <tbody id="conducteurTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="tab-planning" class="tab-content" style="display:none;">
+                <h3>📅 Planning des conducteurs</h3>
+                <table id="planningTable">
+                    <thead><tr><th>Conducteur</th><th>Ligne</th><th>Horaire</th><th>Jour</th></tr></thead>
+                    <tbody id="planningTableBody"></tbody>
+                </table>
+            </div>
+            <div id="tab-ajout" class="tab-content" style="display:none;">
+                <div style="display:grid; gap:15px;">
+                    <input type="text" id="condNom" placeholder="Nom" style="padding:12px; border-radius:12px;">
+                    <input type="text" id="condPrenom" placeholder="Prénom" style="padding:12px; border-radius:12px;">
+                    <select id="condLigne" style="padding:12px; border-radius:12px;">
+                        <option value="A">Ligne A</option><option value="B">Ligne B</option>
+                        <option value="C">Ligne C</option><option value="D">Ligne D</option>
+                    </select>
+                    <select id="condStatut" style="padding:12px; border-radius:12px;">
+                        <option value="Présent">Présent</option><option value="Absent">Absent</option>
+                        <option value="Congé">Congé</option>
+                    </select>
+                    <button id="addConducteurBtn" style="background:#1a472a; color:white; border:none; border-radius:12px; padding:12px;">➕ Ajouter conducteur</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VALIDATION ABONNEMENTS -->
+    <div id="validationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✅ Validation des abonnements</h2>
+                <button class="close-modal" onclick="closeModal('validationModal')">×</button>
+            </div>
+            <div style="text-align:center; padding:30px;">
+                <div style="font-size:50px;">🔍</div>
+                <h3>Scanner la carte étudiante</h3>
+                <input type="text" id="scanInput" placeholder="Entrez le numéro de carte" style="padding:15px; width:80%; border-radius:50px; border:2px solid #ddd; margin:20px 0; text-align:center; font-size:18px;">
+                <button id="validerBtn" class="btn-primary" style="width:80%;">✅ Valider l'abonnement</button>
+                <div id="validationResult" style="margin-top:20px; padding:15px; border-radius:15px; display:none;"></div>
+            </div>
+            <h3>📋 Dernières validations</h3>
+            <table id="validationsTable">
+                <thead><tr><th>Étudiant</th><th>Carte</th><th>Heure</th><th>Statut</th></tr></thead>
+                <tbody id="validationsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL RAPPORTS -->
+    <div id="rapportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📊 Rapports & statistiques</h2>
+                <button class="close-modal" onclick="closeModal('rapportModal')">×</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:20px; margin-bottom:30px;">
+                <div class="stat-card"><div class="stat-value" id="reportBuses">0</div><div>Bus en service</div></div>
+                <div class="stat-card"><div class="stat-value" id="reportDrivers">0</div><div>Conducteurs</div></div>
+                <div class="stat-card"><div class="stat-value" id="reportValidations">0</div><div>Validations mois</div></div>
+                <div class="stat-card"><div class="stat-value" id="reportRate">0%</div><div>Ponctualité</div></div>
+            </div>
+            <button id="exportBtn" style="background:#1a472a; color:white; border:none; padding:12px; border-radius:12px; width:100%;">📥 Exporter le rapport (PDF)</button>
+        </div>
+    </div>
+
+    <script>
+        // Données
+        let buses = [
+            { id: 1, numero: "001", ligne: "A", conducteur: "Ahmed Mansouri", statut: "En service" },
+            { id: 2, numero: "002", ligne: "A", conducteur: "Said Djemai", statut: "En service" },
+            { id: 3, numero: "003", ligne: "B", conducteur: "Rachid Houari", statut: "Maintenance" },
+            { id: 4, numero: "004", ligne: "B", conducteur: "Nabil Cherif", statut: "En service" },
+        ];
+        let nextBusId = 5;
+
+        let conducteurs = [
+            { id: 1, nom: "Mansouri", prenom: "Ahmed", ligne: "A", statut: "Présent" },
+            { id: 2, nom: "Djemai", prenom: "Said", ligne: "A", statut: "Présent" },
+            { id: 3, nom: "Houari", prenom: "Rachid", ligne: "B", statut: "Congé" },
+            { id: 4, nom: "Cherif", prenom: "Nabil", ligne: "B", statut: "Présent" },
+            { id: 5, nom: "Khelifa", prenom: "Fethi", ligne: "C", statut: "Présent" },
+            { id: 6, nom: "Bouzid", prenom: "Kamal", ligne: "D", statut: "Absent" },
+        ];
+        let nextConducteurId = 7;
+
+        let validations = [
+            { id: 1, etudiant: "Ali Benali", carte: "202400123", heure: "08:15", statut: "Valide" },
+            { id: 2, etudiant: "Sofia Kadi", carte: "202400456", heure: "09:30", statut: "Valide" },
+        ];
+
+        function updateStats() {
+            document.getElementById('totalBuses').textContent = buses.filter(b => b.statut === "En service").length;
+            document.getElementById('totalDrivers').textContent = conducteurs.filter(c => c.statut === "Présent").length;
+            document.getElementById('todayValidations').textContent = validations.length;
+            document.getElementById('alertsCount').textContent = buses.filter(b => b.statut === "Maintenance").length;
+        }
+
+        // Gestion des bus
+        function displayBuses() {
+            const tbody = document.getElementById('busTableBody');
+            tbody.innerHTML = buses.map(b => `
+                <tr><td>🚌 ${b.numero}</td><td>Ligne ${b.ligne}</td><td>${b.conducteur}</td>
+                <td><span class="status-badge" style="background:${b.statut === 'En service' ? '#4caf50' : b.statut === 'Maintenance' ? '#ff9800' : '#e74c3c'};color:white;">${b.statut}</span></td>
+                <td><button class="action-btn" onclick="editBus(${b.id})">✏️</button>
+                <button class="action-btn delete-btn" onclick="deleteBus(${b.id})">🗑️</button></td></tr>
+            `).join('');
+            updateStats();
+        }
+
+        window.editBus = (id) => {
+            let bus = buses.find(b => b.id === id);
+            if (bus) {
+                let newStatut = prompt("Modifier le statut (En service/Maintenance/Hors service)", bus.statut);
+                if (newStatut && ["En service", "Maintenance", "Hors service"].includes(newStatut)) {
+                    bus.statut = newStatut;
+                    displayBuses();
+                    alert(`✅ Bus ${bus.numero} modifié`);
+                }
+            }
+        };
+        window.deleteBus = (id) => { if(confirm("Supprimer ?")) { buses = buses.filter(b => b.id !== id); displayBuses(); alert("✅ Supprimé"); } };
+
+        document.getElementById('addBusBtn')?.addEventListener('click', () => {
+            let num = document.getElementById('busNumero').value, ligne = document.getElementById('busLigne').value.toUpperCase();
+            let cond = document.getElementById('busConducteur').value, statut = document.getElementById('busStatut').value;
+            if(!num || !ligne || !cond) { alert("Remplir tous les champs"); return; }
+            if(!['A','B','C','D'].includes(ligne)) { alert("Ligne invalide"); return; }
+            buses.push({ id: nextBusId++, numero: num, ligne, conducteur: cond, statut });
+            displayBuses();
+            document.getElementById('busNumero').value = ''; document.getElementById('busLigne').value = ''; document.getElementById('busConducteur').value = '';
+            alert(`✅ Bus ${num} ajouté`);
+        });
+
+        // Gestion conducteurs
+        function displayConducteurs() {
+            let tbody = document.getElementById('conducteurTableBody');
+            tbody.innerHTML = conducteurs.map(c => `
+                <tr><td>${c.nom}</td><td>${c.prenom}</td><td>Ligne ${c.ligne}</td>
+                <td><span class="status-badge" style="background:${c.statut === 'Présent' ? '#4caf50' : c.statut === 'Absent' ? '#e74c3c' : '#ff9800'};color:white;">${c.statut}</span></td>
+                <td><button class="action-btn" onclick="editConducteur(${c.id})">✏️</button>
+                <button class="action-btn delete-btn" onclick="deleteConducteur(${c.id})">🗑️</button></td></tr>
+            `).join('');
+        }
+
+        window.editConducteur = (id) => {
+            let cond = conducteurs.find(c => c.id === id);
+            if(cond) { let newStatut = prompt("Modifier statut (Présent/Absent/Congé)", cond.statut);
+            if(newStatut && ["Présent","Absent","Congé"].includes(newStatut)) { cond.statut = newStatut; displayConducteurs(); updateStats(); alert("✅ Modifié"); } }
+        };
+        window.deleteConducteur = (id) => { if(confirm("Supprimer ?")) { conducteurs = conducteurs.filter(c => c.id !== id); displayConducteurs(); updateStats(); } };
+
+        document.getElementById('addConducteurBtn')?.addEventListener('click', () => {
+            let nom = document.getElementById('condNom').value, prenom = document.getElementById('condPrenom').value;
+            let ligne = document.getElementById('condLigne').value, statut = document.getElementById('condStatut').value;
+            if(!nom || !prenom) { alert("Remplir tous les champs"); return; }
+            conducteurs.push({ id: nextConducteurId++, nom, prenom, ligne, statut });
+            displayConducteurs(); updateStats();
+            document.getElementById('condNom').value = ''; document.getElementById('condPrenom').value = '';
+            alert(`✅ ${prenom} ${nom} ajouté`);
+        });
+
+        // Planning
+        function displayPlanning() {
+            let tbody = document.getElementById('planningTableBody');
+            let horaires = ["08h00-12h00", "12h00-16h00", "16h00-20h00"];
+            tbody.innerHTML = conducteurs.map((c,i) => `<tr><td>${c.prenom} ${c.nom}</td><td>Ligne ${c.ligne}</td><td>${horaires[i%3]}</td><td>Lundi-Vendredi</td></tr>`).join('');
+        }
+
+        // Validation
+        document.getElementById('validerBtn')?.addEventListener('click', () => {
+            let carte = document.getElementById('scanInput').value;
+            let resultDiv = document.getElementById('validationResult');
+            if(!carte) { alert("Entrez un numéro de carte"); return; }
+            if(carte.length >= 8) {
+                resultDiv.style.display = 'block';
+                resultDiv.style.background = '#e8f5e9';
+                resultDiv.style.color = '#2e7d32';
+                resultDiv.innerHTML = `✅ Abonnement valide pour la carte ${carte}<br>Étudiant: Universitaire USTHB<br>Validé le ${new Date().toLocaleString()}`;
+                validations.unshift({ id: validations.length+1, etudiant: "Étudiant validé", carte: carte, heure: new Date().toLocaleTimeString(), statut: "Valide" });
+                displayValidations();
+                document.getElementById('scanInput').value = '';
+                updateStats();
+            } else { resultDiv.style.display = 'block'; resultDiv.style.background = '#ffebee'; resultDiv.style.color = '#c62828'; resultDiv.innerHTML = "❌ Carte invalide ou abonnement expiré"; }
+        });
+
+        function displayValidations() {
+            let tbody = document.getElementById('validationsTableBody');
+            tbody.innerHTML = validations.slice(0,10).map(v => `<tr><td>${v.etudiant}</td><td>${v.carte}</td><td>${v.heure}</td><td><span class="status-badge status-valide">✅ Valide</span></td></tr>`).join('');
+        }
+
+        // Rapports
+        function updateReports() {
+            document.getElementById('reportBuses').textContent = buses.filter(b => b.statut === "En service").length;
+            document.getElementById('reportDrivers').textContent = conducteurs.filter(c => c.statut === "Présent").length;
+            document.getElementById('reportValidations').textContent = validations.length;
+            document.getElementById('reportRate').textContent = Math.round((buses.filter(b => b.statut === "En service").length / buses.length) * 100) + "%";
+        }
+
+        document.getElementById('exportBtn')?.addEventListener('click', () => {
+            let report = `RAPPORT TRANSPORT USTHB\nDate: ${new Date().toLocaleString()}\n\n`;
+            report += `Bus en service: ${buses.filter(b => b.statut === "En service").length}\n`;
+            report += `Conducteurs présents: ${conducteurs.filter(c => c.statut === "Présent").length}\n`;
+            report += `Validations aujourd'hui: ${validations.length}\n`;
+            report += `Taux de ponctualité: ${Math.round((buses.filter(b => b.statut === "En service").length / buses.length) * 100)}%\n`;
+            alert("📄 Rapport généré !\n\n" + report);
+        });
+
+        // Modals
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+        window.onclick = (e) => { if(e.target.classList.contains('modal')) e.target.style.display = 'none'; };
+
+        // Tabs conducteurs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                document.getElementById(`tab-${tab.dataset.tab}`).style.display = 'block';
+            });
+        });
+
+        // Actions
+        function handleAction(action, element) {
+            element.classList.add('ripple');
+            setTimeout(() => element.classList.remove('ripple'), 400);
+            if(action === 'gestion_bus') openModal('busModal');
+            else if(action === 'gestion_conducteurs') { openModal('conducteurModal'); displayConducteurs(); displayPlanning(); }
+            else if(action === 'validation') { openModal('validationModal'); displayValidations(); }
+            else if(action === 'rapports') { openModal('rapportModal'); updateReports(); }
+        }
+
+        function handleLogout() { if(confirm("Déconnexion ?")) { localStorage.removeItem('userConnecte'); window.location.href = 'connexion.html?role=controleur'; } }
+
+        document.querySelectorAll('.service-card').forEach(c => {
+            let action = c.getAttribute('data-action');
+            c.addEventListener('click', () => handleAction(action, c));
+        });
+        document.querySelectorAll('.stat-card').forEach(c => {
+            let action = c.getAttribute('data-action');
+            if(action) c.addEventListener('click', () => handleAction(action, c));
+        });
+        document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+        // Initialisation
+        function loadControleurInfo() {
+            let userData = localStorage.getItem('userConnecte');
+            if(userData) {
+                let user = JSON.parse(userData);
+                document.getElementById('controleurName').textContent = `${user.prenom || 'Karim'} ${user.nom || 'Benali'}`;
+            }
+        }
+        loadControleurInfo();
+        displayBuses();
+        displayConducteurs();
+        displayValidations();
+        updateStats();
+    </script>
+</body>
+</html>

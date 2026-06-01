@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Transport USTHB</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 480px;
+            padding: 40px;
+            transition: transform 0.3s ease;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .logo-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bus-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .logo-header h1 {
+            font-size: 28px;
+            color: #1a472a;
+            margin-bottom: 5px;
+        }
+
+        .logo-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: #e8f5e9;
+            padding: 5px 15px;
+            border-radius: 50px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #1a472a;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #2d6a4f;
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+        }
+
+        .row-2cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(26, 71, 42, 0.3);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #2d6a4f;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+            padding: 10px;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+            .row-2cols {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-header">
+            <div class="bus-icon">🚌</div>
+            <h1>TRANSPORT USTHB</h1>
+            <p>Connexion à votre espace transport</p>
+            <div class="role-badge" id="roleBadge">ÉTUDIANT</div>
+        </div>
+
+        <div class="row-2cols">
+            <div class="input-group">
+                <label class="input-label">Prénom</label>
+                <input type="text" class="input-field" id="prenom" placeholder="Votre prénom">
+                <div class="error-message" id="prenomError">Prénom requis</div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Nom</label>
+                <input type="text" class="input-field" id="nom" placeholder="Votre nom">
+                <div class="error-message" id="nomError">Nom requis</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">Numéro de carte</label>
+            <input type="text" class="input-field" id="cardNumber" placeholder="Ex: 202400123">
+            <div class="error-message" id="cardError">Numéro de carte invalide (8 chiffres minimum)</div>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">Mot de passe</label>
+            <input type="password" class="input-field" id="password" placeholder="Votre mot de passe">
+            <div class="error-message" id="passwordError">Mot de passe requis</div>
+        </div>
+
+        <button class="login-btn" id="loginBtn">🚌 Se connecter</button>
+        <button class="back-btn" id="backBtn">← Retour à l'accueil</button>
+    </div>
+
+    <script>
+        // Récupérer le rôle depuis l'URL
+        function getRoleFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('role');
+        }
+
+        const role = getRoleFromURL();
+        const roleBadge = document.getElementById('roleBadge');
+        const loginBtn = document.getElementById('loginBtn');
+        
+        // Adapter l'interface selon le profil
+        if (role === 'etudiant') {
+            roleBadge.textContent = '👨‍🎓 ÉTUDIANT';
+            roleBadge.style.background = '#e8f5e9';
+            loginBtn.innerHTML = '🚌 Se connecter (Étudiant)';
+            document.title = 'Connexion Étudiant - Transport USTHB';
+        } else if (role === 'controleur') {
+            roleBadge.textContent = '👨‍✈️ CONTRÔLEUR';
+            roleBadge.style.background = '#fff3e0';
+            roleBadge.style.color = '#e65100';
+            loginBtn.innerHTML = '🔍 Se connecter (Contrôleur)';
+            document.title = 'Connexion Contrôleur - Transport USTHB';
+        } else if (role === 'admin') {
+            roleBadge.textContent = '👨‍💼 ADMINISTRATEUR';
+            roleBadge.style.background = '#e3f2fd';
+            roleBadge.style.color = '#1565c0';
+            loginBtn.innerHTML = '⚙️ Se connecter (Administrateur)';
+            document.title = 'Connexion Administrateur - Transport USTHB';
+        } else {
+            roleBadge.textContent = 'ÉTUDIANT';
+            document.title = 'Connexion - Transport USTHB';
+        }
+
+        // Éléments
+        const prenomInput = document.getElementById('prenom');
+        const nomInput = document.getElementById('nom');
+        const cardNumberInput = document.getElementById('cardNumber');
+        const passwordInput = document.getElementById('password');
+        const loginBtnMain = document.getElementById('loginBtn');
+        const backBtn = document.getElementById('backBtn');
+
+        // Erreurs
+        const prenomError = document.getElementById('prenomError');
+        const nomError = document.getElementById('nomError');
+        const cardError = document.getElementById('cardError');
+        const passwordError = document.getElementById('passwordError');
+
+        // Validations
+        function validatePrenom(prenom) {
+            return prenom.trim().length >= 2;
+        }
+
+        function validateNom(nom) {
+            return nom.trim().length >= 2;
+        }
+
+        function validateCardNumber(number) {
+            const cleaned = number.replace(/\s/g, '');
+            return /^\d{8,}$/.test(cleaned);
+        }
+
+        function validatePassword(password) {
+            return password.trim().length > 0;
+        }
+
+        function showError(input, errorDiv, message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            input.classList.add('shake');
+            setTimeout(() => input.classList.remove('shake'), 300);
+        }
+
+        function hideError(errorDiv) {
+            errorDiv.style.display = 'none';
+        }
+
+        // Fonction de connexion principale
+        function handleLogin() {
+            let isValid = true;
+            const prenom = prenomInput.value;
+            const nom = nomInput.value;
+            const cardNumber = cardNumberInput.value;
+            const password = passwordInput.value;
+
+            if (!validatePrenom(prenom)) {
+                showError(prenomInput, prenomError, 'Prénom requis (minimum 2 caractères)');
+                isValid = false;
+            } else {
+                hideError(prenomError);
+            }
+
+            if (!validateNom(nom)) {
+                showError(nomInput, nomError, 'Nom requis (minimum 2 caractères)');
+                isValid = false;
+            } else {
+                hideError(nomError);
+            }
+
+            if (!validateCardNumber(cardNumber)) {
+                showError(cardNumberInput, cardError, 'Numéro de carte invalide (8 chiffres minimum)');
+                isValid = false;
+            } else {
+                hideError(cardError);
+            }
+
+            if (!validatePassword(password)) {
+                showError(passwordInput, passwordError, 'Mot de passe requis');
+                isValid = false;
+            } else {
+                hideError(passwordError);
+            }
+
+            if (isValid) {
+                // Sauvegarder les infos utilisateur
+                const userInfo = {
+                    prenom: prenom,
+                    nom: nom,
+                    cardNumber: cardNumber,
+                    role: role,
+                    loginTime: new Date().toISOString()
+                };
+                localStorage.setItem('userConnecte', JSON.stringify(userInfo));
+                localStorage.setItem('etudiantConnecte', JSON.stringify(userInfo));
+
+                loginBtnMain.textContent = 'Connexion en cours...';
+                loginBtnMain.disabled = true;
+
+                setTimeout(() => {
+                    let successMessage = '';
+                    
+                    if (role === 'etudiant') {
+                        successMessage = `✅ Connexion réussie !\nBienvenue ${prenom} ${nom} dans l'espace transport USTHB.`;
+                        alert(successMessage);
+                        window.location.href = 'dashboard_etudiant.html';
+                    } 
+                    else if (role === 'controleur') {
+                        successMessage = `✅ Connexion réussie !\nBienvenue ${prenom} ${nom} dans l'espace Contrôleur.`;
+                        alert(successMessage);
+                        window.location.href = 'dashboard_controleur.html';
+                    } 
+                    else if (role === 'admin') {
+                        successMessage = `✅ Connexion réussie !\nBienvenue ${prenom} ${nom} dans l'espace Administrateur.`;
+                        alert(successMessage);
+                        window.location.href = 'dashboard_admin.html';
+                    } 
+                    else {
+                        alert('Erreur : Rôle non reconnu');
+                        window.location.href = 'index.html';
+                    }
+                }, 1500);
+            }
+        }
+
+        // Événements
+        loginBtnMain.addEventListener('click', handleLogin);
+
+        // Touche Entrée
+        const inputs = [prenomInput, nomInput, cardNumberInput, passwordInput];
+        inputs.forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleLogin();
+            });
+        });
+
+        // Validation en temps réel
+        prenomInput.addEventListener('input', function() {
+            if (validatePrenom(this.value)) hideError(prenomError);
+        });
+        
+        nomInput.addEventListener('input', function() {
+            if (validateNom(this.value)) hideError(nomError);
+        });
+        
+        cardNumberInput.addEventListener('input', function() {
+            if (validateCardNumber(this.value)) hideError(cardError);
+        });
+        
+        passwordInput.addEventListener('input', function() {
+            if (validatePassword(this.value)) hideError(passwordError);
+        });
+
+        // Retour à l'accueil
+        backBtn.addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        // Focus premier champ
+        prenomInput.focus();
+
+        // Chargement des données sauvegardées
+        const rememberedUser = localStorage.getItem('userConnecte');
+        if (rememberedUser) {
+            const user = JSON.parse(rememberedUser);
+            if (user.role === role) {
+                prenomInput.value = user.prenom || '';
+                nomInput.value = user.nom || '';
+                cardNumberInput.value = user.cardNumber || '';
+            }
+        }
+
+        console.log(`Page de connexion chargée pour le rôle : ${role || 'non spécifié'}`);
+    </script>
+</body>
+</html>

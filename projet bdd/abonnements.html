@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Abonnements</title>
+    <style>
+        body { font-family: Arial; background: #1a472a; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+        .back-btn { background: #1a472a; color: white; padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; }
+        .offres { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+        .offre { flex: 1; background: #f5f5f5; border-radius: 15px; padding: 20px; text-align: center; min-width: 200px; }
+        .prix { font-size: 24px; font-weight: bold; color: #1a472a; margin: 10px 0; }
+        .btn { background: #1a472a; color: white; padding: 8px 15px; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <button class="back-btn" onclick="window.location.href='dashboard_etudiant.html'">← Retour</button>
+            <h1>🎫 Abonnements</h1>
+        </div>
+        <div class="card">
+            <h2>📌 Abonnement actuel</h2>
+            <p>Formule Mensuelle - Valable jusqu'au 30/06/2025</p>
+        </div>
+        <div class="card">
+            <h2>📦 Formules disponibles</h2>
+            <div class="offres">
+                <div class="offre">
+                    <h3>Mensuel</h3>
+                    <div class="prix">1 500 DA</div>
+                    <p>Renouvellement automatique</p>
+                    <button class="btn" onclick="alert('Abonnement Mensuel souscrit !')">S'abonner</button>
+                </div>
+                <div class="offre">
+                    <h3>Semestriel</h3>
+                    <div class="prix">7 500 DA</div>
+                    <p>2 mois offerts</p>
+                    <button class="btn" onclick="alert('Abonnement Semestriel souscrit !')">S'abonner</button>
+                </div>
+                <div class="offre">
+                    <h3>Annuel</h3>
+                    <div class="prix">14 000 DA</div>
+                    <p>4 mois offerts</p>
+                    <button class="btn" onclick="alert('Abonnement Annuel souscrit !')">S'abonner</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
